@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login / Signup JSONBin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle at top left,#100,#000);
+  overflow:hidden;
+}
+.wrapper{
+  position:relative;
+  width:750px;
+  height:450px;
+  border-radius:20px;
+  overflow:hidden;
+  backdrop-filter:blur(20px);
+  transition:0.6s ease;
+  display:flex;
+  box-shadow: 0 0 40px #ff7f50, 0 0 80px #ff1493 inset;
+}
+.form-box{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  padding:40px;
+  transition:.6s ease;
+  color:#fff;
+}
+h2{text-align:center;color:#ff7f50;margin-bottom:20px;text-shadow:0 0 10px #ff1493;}
+.input-box{position:relative;width:100%;margin:30px 0;border-bottom:2px solid #ff7f50;}
+.input-box input{width:100%;background:transparent;border:none;outline:none;color:#fff;font-size:1em;padding:10px 5px;}
+.input-box label{position:absolute;left:5px;top:50%;transform:translateY(-50%);color:#aaa;transition:.3s;}
+.input-box input:focus~label,.input-box input:valid~label{top:-5px;color:#ff7f50;font-size:.9em;}
+.btn{width:100%;background:linear-gradient(45deg,#ff7f50,#ff1493);border:none;padding:10px;border-radius:30px;color:#fff;font-weight:600;cursor:pointer;transition:.3s;box-shadow:0 0 15px #ff7f50,0 0 25px #ff1493;}
+.btn:hover{box-shadow:0 0 25px #ff7f50,0 0 50px #ff1493;transform:scale(1.05);}
+.login-register{text-align:center;margin-top:15px;}
+.login-register a{color:#ff7f50;text-decoration:none;font-weight:600;cursor:pointer;}
+.status-msg{text-align:center;font-size:.9em;margin-top:10px;}
+.status-msg.success{color:#00ff99;text-shadow:0 0 8px #00ff99;}
+.status-msg.error{color:#ff0066;text-shadow:0 0 8px #ff0066;}
+.panel{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  background:linear-gradient(135deg,rgba(255,127,80,.2),rgba(255,20,147,.05));
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:40px;
+  text-align:center;
+  transition:.6s ease;
+}
+.panel h3{font-size:1.8em;color:#ff7f50;margin-bottom:15px;text-shadow:0 0 10px #ff1493;}
+.panel p{color:#ddd;font-size:.9em;line-height:1.4em;}
+.login{left:0;}
+.register{right:-50%;}
+.wrapper.active .login{left:-50%;}
+.wrapper.active .register{right:0;}
+.left-panel{right:0;}
+.right-panel{left:-50%;}
+.wrapper.active .left-panel{right:-50%;}
+.wrapper.active .right-panel{left:0;}
+</style>
+</head>
+<body>
+<div class="wrapper" id="wrapper">
+  <div class="form-box login">
+    <h2>Login</h2>
+    <div class="input-box"><input type="text" id="loginUsername" required><label>Username</label></div>
+    <div class="input-box"><input type="password" id="loginPassword" required><label>Password</label></div>
+    <button class="btn" id="loginBtn">Login</button>
+    <div id="loginMsg" class="status-msg"></div>
+    <div class="login-register"><p>Don’t have an account? <a id="toRegister">Sign up</a></p></div>
+  </div>
+
+  <div class="form-box register">
+    <h2>Sign up</h2>
+    <div class="input-box"><input type="text" id="signupUsername" required><label>Username</label></div>
+    <div class="input-box"><input type="password" id="signupPassword" required><label>Password</label></div>
+    <button class="btn" id="signupBtn">Sign Up</button>
+    <div id="signupMsg" class="status-msg"></div>
+    <div class="login-register"><p>Already have an account? <a id="toLogin">Login</a></p></div>
+  </div>
+
+  <div class="panel left-panel">
+    <h3>WELCOME BACK!</h3>
+    <p>Login to continue.</p>
+  </div>
+
+  <div class="panel right-panel">
+    <h3>WELCOME!</h3>
+    <p>Create an account to get started.</p>
+  </div>
+</div>
+
+<script>
+// JSON Bin keys
+const BIN_ID="68e22246d0ea881f4095c990";
+const ACCESS_KEY="$2a$10$oCAwizXvOSkTJR0/cbfuW.O/QdDgPU/6J2sNCFndmZ19/BFoCnnrq";
+const MASTERY_KEY="$2a$10$OnJESc7Q9WLE860RsOD1I.Ey9K1m/5MrNG80O79Mf5yF6zAjDKPQ6";
+const JSON_BIN_URL=`https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+// Panels toggle
+const wrapper=document.getElementById('wrapper');
+document.getElementById('toRegister').onclick=e=>{e.preventDefault();wrapper.classList.add('active');};
+document.getElementById('toLogin').onclick=e=>{e.preventDefault();wrapper.classList.remove('active');};
+
+// Helpers
+async function fetchUsers(){
+  try{
+    const res=await fetch(JSON_BIN_URL,{headers:{'X-Master-Key':MASTERY_KEY,'X-Access-Key':ACCESS_KEY}});
+    const data=await res.json();
+    return data.record?.users || [];
+  }catch(e){console.error(e); return [];}
+}
+
+async function updateUsers(users){
+  try{
+    await fetch(JSON_BIN_URL,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':MASTERY_KEY,'X-Access-Key':ACCESS_KEY},
+      body:JSON.stringify({users})
+    });
+  }catch(e){console.error(e);}
+}
+
+// Sign Up
+document.getElementById('signupBtn').onclick=async()=>{
+  const username=document.getElementById('signupUsername').value.trim();
+  const password=document.getElementById('signupPassword').value.trim();
+  const msg=document.getElementById('signupMsg');
+  msg.textContent="";
+  try{
+    if(!username||!password){msg.textContent="Fill all fields!"; msg.className="status-msg error"; return;}
+    const users=await fetchUsers();
+    if(users.find(u=>u.username===username)){msg.textContent="Username exists!"; msg.className="status-msg error"; return;}
+    users.push({username,password});
+    await updateUsers(users);
+    msg.textContent="Account successfully created!";
+    msg.className="status-msg success";
+    setTimeout(()=>{
+      wrapper.classList.remove('active');
+      msg.textContent="";
+      document.getElementById('signupUsername').value="";
+      document.getElementById('signupPassword').value="";
+    },1500);
+  }catch(err){console.error(err); msg.textContent="Error saving account!"; msg.className="status-msg error";}
+};
+
+// Login
+document.getElementById('loginBtn').onclick=async()=>{
+  const username=document.getElementById('loginUsername').value.trim();
+  const password=document.getElementById('loginPassword').value.trim();
+  const msg=document.getElementById('loginMsg');
+  msg.textContent="Checking..."; msg.className="status-msg";
+  const users=await fetchUsers();
+  const found=users.find(u=>u.username===username);
+  if(!found){msg.textContent="Invalid username!"; msg.className="status-msg error"; return;}
+  if(found.password!==password){msg.textContent="Invalid password!"; msg.className="status-msg error"; return;}
+  msg.textContent="Login successful! Redirecting..."; msg.className="status-msg success";
+  setTimeout(()=>window.location.href="index.html",1000);
+};
+</script>
+</body>
+</html>
